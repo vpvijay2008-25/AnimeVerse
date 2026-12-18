@@ -1,6 +1,5 @@
 
 "use client";
-import Navbar from "@/components/navbar";
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -10,46 +9,37 @@ import {
   Flame,
   Sparkles,
   Newspaper,
-  Image as ImageIcon,
   Tv,
   ArrowUpRight,
-  Menu,
-  X,
 } from "lucide-react";
 
-// Homepage wallpaper collection
 const wallpapers = [
   {
     id: 1,
-    title: "Shadow Warrior",
-    anime: "Anime Collection",
+    title: "Attack on Titan",
     category: "Action",
-    gradient: "linear-gradient(135deg,#28154f,#702c9d,#e25a9b)",
+    image: "/wallpapers/attack-on-titan.jpg",
   },
   {
     id: 2,
-    title: "Midnight Dreams",
-    anime: "Anime Collection",
-    category: "Fantasy",
-    gradient: "linear-gradient(135deg,#101c43,#245c91,#65b6c9)",
+    title: "Demon Slayer",
+    category: "Action",
+    image: "/wallpapers/demon-slayer.jpg",
   },
   {
     id: 3,
-    title: "Eternal Journey",
-    anime: "Anime Collection",
-    category: "Adventure",
-    gradient: "linear-gradient(135deg,#421b29,#a34447,#edaa75)",
+    title: "Jujutsu Kaisen",
+    category: "Fantasy",
+    image: "/wallpapers/jujutsu-kaisen.jpg",
   },
   {
     id: 4,
-    title: "Silent Moon",
-    anime: "Anime Collection",
-    category: "Aesthetic",
-    gradient: "linear-gradient(135deg,#171c42,#694b9c,#c39bc9)",
+    title: "Solo Leveling",
+    category: "Adventure",
+    image: "/wallpapers/solo-leveling.jpg",
   },
 ];
 
-// News article data type
 interface NewsArticle {
   id: string;
   title: string;
@@ -60,45 +50,33 @@ interface NewsArticle {
   source: string;
 }
 
-// Fallback background designs for news cards
-const newsGradients = [
-  "linear-gradient(135deg,#241747,#7046a5)",
-  "linear-gradient(135deg,#172a43,#387a9e)",
-  "linear-gradient(135deg,#48202f,#aa4e60)",
-];
-
 export default function Home() {
   const [search, setSearch] = useState("");
   const [favorites, setFavorites] = useState<number[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // Real news state
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
 
   const [user, setUser] = useState<any>(null);
 
-useEffect(() => {
-  const supabase = createClient();
+  useEffect(() => {
+    const supabase = createClient();
 
-  async function getUser() {
-    const { data } = await supabase.auth.getUser();
-    setUser(data.user);
-  }
+    async function getUser() {
+      const { data } = await supabase.auth.getUser();
+      setUser(data.user);
+    }
 
-  getUser();
+    getUser();
 
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((_event, session) => {
-    setUser(session?.user ?? null);
-  });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
 
-  return () => {
-    subscription.unsubscribe();
-  };
-}, []);
-  // Load real news from the AnimeVerse API
+    return () => subscription.unsubscribe();
+  }, []);
+
   useEffect(() => {
     async function fetchNews() {
       try {
@@ -123,14 +101,12 @@ useEffect(() => {
     fetchNews();
   }, []);
 
-  // Search wallpapers
   const filteredWallpapers = wallpapers.filter((wallpaper) =>
     (wallpaper.title + " " + wallpaper.category)
       .toLowerCase()
       .includes(search.toLowerCase())
   );
 
-  // Favorite button
   function toggleFavorite(id: number) {
     setFavorites((current) =>
       current.includes(id)
@@ -141,13 +117,8 @@ useEffect(() => {
 
   return (
     <main>
-      {/* NAVIGATION */}
-      
-    
-
-
       {/* HERO SECTION */}
-      <section className="hero"> 
+      <section className="hero">
         <div className="hero-glow" />
 
         <div className="hero-content">
@@ -197,8 +168,15 @@ useEffect(() => {
         </div>
 
         <div className="hero-art">
-          <div className="art-circle">
-            <span>アニメ</span>
+          <div
+            className="art-circle"
+            style={{
+              backgroundImage:
+                "url('/wallpapers/solo-leveling.jpg')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
             <div className="art-symbol">✦</div>
           </div>
 
@@ -249,10 +227,13 @@ useEffect(() => {
             <article className="wallpaper-card" key={wallpaper.id}>
               <div
                 className="wallpaper-art"
-                style={{ background: wallpaper.gradient }}
+                style={{
+                  backgroundImage: `url("${wallpaper.image}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }}
               >
-                <span className="art-kanji">夢</span>
-
                 <span className="quality-tag">HD / 4K</span>
 
                 <button
@@ -294,7 +275,7 @@ useEffect(() => {
         )}
       </section>
 
-      {/* REAL ANIME NEWS SECTION */}
+      {/* ANIME NEWS SECTION */}
       <section className="news-section">
         <div className="section-heading">
           <div>
@@ -323,12 +304,12 @@ useEffect(() => {
             <p>No news articles are available right now.</p>
           )}
 
-          {news.map((item, index) => (
+          {news.map((item) => (
             <article className="news-card" key={item.id}>
               <div
                 className="news-art"
                 style={{
-                  background: newsGradients[index % newsGradients.length],
+                  backgroundColor: "#241747",
                   backgroundImage: item.image
                     ? `url("${item.image}")`
                     : undefined,
@@ -336,12 +317,6 @@ useEffect(() => {
                   backgroundPosition: "center",
                 }}
               >
-                {!item.image && (
-                  <span className="news-art-icon">
-                    アニメ
-                  </span>
-                )}
-
                 <span className="news-category">
                   LATEST NEWS
                 </span>
@@ -392,7 +367,7 @@ useEffect(() => {
         </div>
 
         <div className="banner-symbol">
-          <ImageIcon size={100} />
+          <Tv size={100} />
         </div>
       </section>
 

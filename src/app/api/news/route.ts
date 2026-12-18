@@ -1,9 +1,15 @@
 
 import Parser from "rss-parser";
 
-const parser = new Parser();
-
-
+const parser = new Parser({
+  customFields: {
+    item: [
+      ["media:content", "media:content", { keepArray: true }],
+      ["media:thumbnail", "media:thumbnail", { keepArray: true }],
+      ["content:encoded", "content:encoded"],
+    ],
+  },
+});
 
 const NEWS_FEEDS = [
   {
@@ -16,12 +22,54 @@ const NEWS_FEEDS = [
   },
 ];
 
+function getMediaUrl(media: any): string {
+  if (!media) return "";
+
+  if (Array.isArray(media)) {
+    for (const item of media) {
+      const url = getMediaUrl(item);
+      if (url) return url;
+    }
+    return "";
+  }
+
+  if (typeof media === "string") return media;
+
+  return (
+    media.$?.url ||
+    media.url ||
+    media.$?.href ||
+    ""
+  );
+}
+
+function extractImage(item: any): string {
+  const html =
+    item["content:encoded"] ||
+    item.content ||
+    item.summary ||
+    item.description ||
+    "";
+
+  const imageMatch = html.match(
+    /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i
+  );
+
+  return (
+    item.enclosure?.url ||
+    getMediaUrl(item["media:content"]) ||
+    getMediaUrl(item["media:thumbnail"]) ||
+    imageMatch?.[1] ||
+    ""
+  );
+}
+
 export async function GET() {
   try {
     const results = await Promise.allSettled(
       NEWS_FEEDS.map(async (feed) => {
         const response = await fetch(feed.url, {
-          next: { revalidate: 900 },
+          cache: "no-store",
         });
 
         if (!response.ok) {
@@ -31,30 +79,26 @@ export async function GET() {
         const xml = await response.text();
         const parsedFeed = await parser.parseString(xml);
 
-        return parsedFeed.items.map((item) => {
-          const imageMatch = item.content?.match(
-            /<img[^>]+src=["']([^"']+)["']/i
-          );
-
-          return {
-            id: item.guid || item.link || item.title,
-            title: item.title || "Untitled article",
-            description:
-              item.contentSnippet || item.summary || "Read the original article for details.",
-            link: item.link || "",
-            date: item.isoDate || item.pubDate || "",
-            image:
-              item.enclosure?.url ||
-              imageMatch?.[1] ||
-              "",
-            source: feed.name,
-          };
-        });
+        return parsedFeed.items.map((item) => ({
+          id: item.guid || item.link || item.title,
+          title: item.title || "Untitled article",
+          description:
+            item.contentSnippet ||
+            item.summary ||
+            "Read the original article for details.",
+          link: item.link || "",
+          date: item.isoDate || item.pubDate || "",
+          image: extractImage(item),
+          source: feed.name,
+        }));
       })
     );
 
     const articles = results
-      .filter((result) => result.status === "fulfilled")
+      .filter(
+        (result): result is PromiseFulfilledResult<any[]> =>
+          result.status === "fulfilled"
+      )
       .flatMap((result) => result.value)
       .sort(
         (a, b) =>
