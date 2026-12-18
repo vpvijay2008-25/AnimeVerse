@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import WallpaperCard from "@/components/WallpaperCard";
 import WallpaperPreview from "@/components/WallpaperPreview";
@@ -27,6 +27,8 @@ interface NewsArticle {
 }
 
 export default function Home() {
+  const supabase = useMemo(() => createClient(), []);
+
   const [search, setSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [previewWallpaper, setPreviewWallpaper] =
@@ -35,15 +37,26 @@ export default function Home() {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
 
-  const [user, setUser] = useState<any>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [favoriteBusy, setFavoriteBusy] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
 
-  // Supabase authentication
+  // Check authentication and listen for login/logout changes.
   useEffect(() => {
-    const supabase = createClient();
+    let active = true;
 
     async function getUser() {
-      const { data } = await supabase.auth.getUser();
-      setUser(data.user);
+      const { data, error } = await supabase.auth.getUser();
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Authentication error:", error);
+        setUserId(null);
+        return;
+      }
+
+      setUserId(data.user?.id ?? null);
     }
 
     getUser();
@@ -51,15 +64,53 @@ export default function Home() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      if (!active) return;
+
+      setUserId(session?.user?.id ?? null);
     });
 
     return () => {
+      active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
-  // Fetch latest anime news
+  // Load the logged-in user's favorites from Supabase.
+  useEffect(() => {
+    let active = true;
+
+    async function loadFavorites() {
+      if (!userId) {
+        setFavorites([]);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("favourite_wallpapers")
+        .select("wallpaper_id")
+        .eq("user_id", userId);
+
+      if (!active) return;
+
+      if (error) {
+        console.error("Homepage favorites loading error:", error);
+        setMessage("Unable to load your saved wallpapers.");
+        return;
+      }
+
+      setFavorites(
+        (data || []).map((item) => String(item.wallpaper_id))
+      );
+    }
+
+    loadFavorites();
+
+    return () => {
+      active = false;
+    };
+  }, [supabase, userId]);
+
+  // Fetch latest anime news.
   useEffect(() => {
     async function fetchNews() {
       try {
@@ -84,7 +135,7 @@ export default function Home() {
     fetchNews();
   }, []);
 
-  // Search and sort wallpapers by popularity
+  // Search and sort wallpapers by popularity.
   const filteredWallpapers = wallpapers
     .filter((wallpaper) =>
       (
@@ -102,16 +153,75 @@ export default function Home() {
     .sort((a, b) => b.popularity - a.popularity)
     .slice(0, 4);
 
-  // Toggle favourites
-  function toggleFavorite(id: string) {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
+  // Save or remove a favorite using the shared Supabase table.
+  async function toggleFavorite(id: string) {
+    if (!userId) {
+      setMessage("Please log in to save wallpapers to your favourites.");
+      return;
+    }
+
+    if (favoriteBusy.includes(id)) return;
+
+    const wallpaper = wallpapers.find(
+      (item) => String(item.id) === id
     );
+
+    if (!wallpaper) return;
+
+    setFavoriteBusy((current) => [...current, id]);
+
+    const alreadyFavorite = favorites.includes(id);
+
+    try {
+      if (alreadyFavorite) {
+        const { error } = await supabase
+          .from("favourite_wallpapers")
+          .delete()
+          .eq("user_id", userId)
+          .eq("wallpaper_id", wallpaper.id);
+
+        if (error) throw error;
+
+        setFavorites((current) =>
+          current.filter((item) => item !== id)
+        );
+
+        setMessage("Wallpaper removed from favourites.");
+      } else {
+        const { error } = await supabase
+          .from("favourite_wallpapers")
+          .insert({
+            user_id: userId,
+            wallpaper_id: wallpaper.id,
+            wallpaper_title: wallpaper.title,
+            anime_title: wallpaper.anime,
+            wallpaper_image: wallpaper.image,
+          });
+
+        if (error) throw error;
+
+        setFavorites((current) =>
+          current.includes(id) ? current : [...current, id]
+        );
+
+        setMessage("Wallpaper added to favourites!");
+      }
+    } catch (error) {
+      console.error("Homepage favorite update error:", error);
+
+      setMessage(
+        alreadyFavorite
+          ? "Could not remove this wallpaper. Please try again."
+          : "Could not save this wallpaper. Please try again."
+      );
+    } finally {
+      setFavoriteBusy((current) =>
+        current.filter((item) => item !== id)
+      );
+    }
   }
 
-  // Download wallpaper
+  // Download wallpaper.
   function downloadWallpaper(wallpaper: Wallpaper) {
     const link = document.createElement("a");
 
@@ -233,18 +343,20 @@ export default function Home() {
 
         {/* Interactive wallpaper cards */}
         <div className="wallpaper-grid">
-          {filteredWallpapers.map((wallpaper) => (
-            <WallpaperCard
-              key={wallpaper.id}
-              wallpaper={wallpaper}
-              isFavorite={favorites.includes(
-                String(wallpaper.id)
-              )}
-              onToggleFavorite={toggleFavorite}
-              onPreview={setPreviewWallpaper}
-              onDownload={downloadWallpaper}
-            />
-          ))}
+          {filteredWallpapers.map((wallpaper) => {
+            const wallpaperId = String(wallpaper.id);
+
+            return (
+              <WallpaperCard
+                key={wallpaper.id}
+                wallpaper={wallpaper}
+                isFavorite={favorites.includes(wallpaperId)}
+                onToggleFavorite={toggleFavorite}
+                onPreview={setPreviewWallpaper}
+                onDownload={downloadWallpaper}
+              />
+            );
+          })}
         </div>
 
         {filteredWallpapers.length === 0 && (
@@ -369,6 +481,20 @@ export default function Home() {
 
         <span>© 2026 AnimeVerse. All rights reserved.</span>
       </footer>
+
+      {/* FAVORITE STATUS MESSAGE */}
+      {message && (
+        <div className="gallery-toast" role="status">
+          {message}
+
+          <button
+            onClick={() => setMessage("")}
+            aria-label="Dismiss message"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </main>
   );
 }
