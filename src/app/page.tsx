@@ -3,42 +3,18 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import WallpaperCard from "@/components/WallpaperCard";
+import WallpaperPreview from "@/components/WallpaperPreview";
+import { wallpapers, type Wallpaper } from "@/data/wallpapers";
+
 import {
   Search,
-  Heart,
   Flame,
   Sparkles,
   Newspaper,
   Tv,
   ArrowUpRight,
 } from "lucide-react";
-
-const wallpapers = [
-  {
-    id: 1,
-    title: "Attack on Titan",
-    category: "Action",
-    image: "/wallpapers/attack-on-titan.jpg",
-  },
-  {
-    id: 2,
-    title: "Demon Slayer",
-    category: "Action",
-    image: "/wallpapers/demon-slayer.jpg",
-  },
-  {
-    id: 3,
-    title: "Jujutsu Kaisen",
-    category: "Fantasy",
-    image: "/wallpapers/jujutsu-kaisen.jpg",
-  },
-  {
-    id: 4,
-    title: "Solo Leveling",
-    category: "Adventure",
-    image: "/wallpapers/solo-leveling.jpg",
-  },
-];
 
 interface NewsArticle {
   id: string;
@@ -52,12 +28,16 @@ interface NewsArticle {
 
 export default function Home() {
   const [search, setSearch] = useState("");
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [previewWallpaper, setPreviewWallpaper] =
+    useState<Wallpaper | null>(null);
+
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [newsLoading, setNewsLoading] = useState(true);
 
   const [user, setUser] = useState<any>(null);
 
+  // Supabase authentication
   useEffect(() => {
     const supabase = createClient();
 
@@ -74,9 +54,12 @@ export default function Home() {
       setUser(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
+  // Fetch latest anime news
   useEffect(() => {
     async function fetchNews() {
       try {
@@ -101,18 +84,43 @@ export default function Home() {
     fetchNews();
   }, []);
 
-  const filteredWallpapers = wallpapers.filter((wallpaper) =>
-    (wallpaper.title + " " + wallpaper.category)
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  // Search and sort wallpapers by popularity
+  const filteredWallpapers = wallpapers
+    .filter((wallpaper) =>
+      (
+        wallpaper.title +
+        " " +
+        wallpaper.category +
+        " " +
+        wallpaper.anime +
+        " " +
+        wallpaper.character
+      )
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    )
+    .sort((a, b) => b.popularity - a.popularity)
+    .slice(0, 4);
 
-  function toggleFavorite(id: number) {
+  // Toggle favourites
+  function toggleFavorite(id: string) {
     setFavorites((current) =>
       current.includes(id)
         ? current.filter((item) => item !== id)
         : [...current, id]
     );
+  }
+
+  // Download wallpaper
+  function downloadWallpaper(wallpaper: Wallpaper) {
+    const link = document.createElement("a");
+
+    link.href = wallpaper.image;
+    link.download = `${wallpaper.title.replace(/\s+/g, "-")}.jpg`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   return (
@@ -206,6 +214,7 @@ export default function Home() {
           </a>
         </div>
 
+        {/* Wallpaper search */}
         <div className="search-box">
           <Search size={19} />
 
@@ -222,49 +231,19 @@ export default function Home() {
           )}
         </div>
 
+        {/* Interactive wallpaper cards */}
         <div className="wallpaper-grid">
           {filteredWallpapers.map((wallpaper) => (
-            <article className="wallpaper-card" key={wallpaper.id}>
-              <div
-                className="wallpaper-art"
-                style={{
-                  backgroundImage: `url("${wallpaper.image}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  backgroundRepeat: "no-repeat",
-                }}
-              >
-                <span className="quality-tag">HD / 4K</span>
-
-                <button
-                  className={`favorite-btn ${
-                    favorites.includes(wallpaper.id) ? "active" : ""
-                  }`}
-                  onClick={() => toggleFavorite(wallpaper.id)}
-                  aria-label="Toggle favourite"
-                >
-                  <Heart
-                    size={18}
-                    fill={
-                      favorites.includes(wallpaper.id)
-                        ? "currentColor"
-                        : "none"
-                    }
-                  />
-                </button>
-              </div>
-
-              <div className="card-info">
-                <div>
-                  <h3>{wallpaper.title}</h3>
-                  <p>{wallpaper.category} Collection</p>
-                </div>
-
-                <span className="card-number">
-                  0{wallpaper.id}
-                </span>
-              </div>
-            </article>
+            <WallpaperCard
+              key={wallpaper.id}
+              wallpaper={wallpaper}
+              isFavorite={favorites.includes(
+                String(wallpaper.id)
+              )}
+              onToggleFavorite={toggleFavorite}
+              onPreview={setPreviewWallpaper}
+              onDownload={downloadWallpaper}
+            />
           ))}
         </div>
 
@@ -274,6 +253,14 @@ export default function Home() {
           </p>
         )}
       </section>
+
+      {/* WALLPAPER PREVIEW */}
+      {previewWallpaper && (
+        <WallpaperPreview
+          wallpaper={previewWallpaper}
+          onClose={() => setPreviewWallpaper(null)}
+        />
+      )}
 
       {/* ANIME NEWS SECTION */}
       <section className="news-section">
