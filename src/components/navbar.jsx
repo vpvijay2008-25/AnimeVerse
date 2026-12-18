@@ -56,13 +56,22 @@ export default function Navbar() {
         <a href="/characters" onClick={() => setMenuOpen(false)}>Characters</a>
         <a href="/watchlist" onClick={() => setMenuOpen(false)}>Watchlist</a>
         <a href="/recommendations" onClick={() => setMenuOpen(false)}>
-  Recommendations
-</a>
+          Recommendations
+        </a>
 
         {user ? (
           <>
-            <a href="/profile" onClick={() => setMenuOpen(false)}>My Profile</a>
-            <button type="button" onClick={handleLogout}>Logout</button>
+            <a href="/favorites" onClick={() => setMenuOpen(false)}>
+              ♥ My Favorites
+            </a>
+
+            <a href="/profile" onClick={() => setMenuOpen(false)}>
+              My Profile
+            </a>
+
+            <button type="button" onClick={handleLogout}>
+              Logout
+            </button>
           </>
         ) : (
           <>
