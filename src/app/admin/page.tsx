@@ -11,6 +11,7 @@ import {
   Image,
   Newspaper,
   Users,
+  Bell,
   LogOut,
   ShieldCheck,
   ArrowUpRight,
@@ -80,13 +81,23 @@ export default function AdminPage() {
       href: "/admin/users",
       number: "04",
     },
+    {
+      title: "Announcement Center",
+      description: "Send notifications and important updates to all users.",
+      icon: Bell,
+      href: "/admin/announcements",
+      number: "05",
+    },
   ];
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090711] text-white">
+      <div className="min-h-screen flex items-center justify-center bg-[#090711] text-white px-4">
         <div className="text-center">
-          <Sparkles className="mx-auto mb-4 animate-pulse text-purple-400" size={35} />
+          <Sparkles
+            className="mx-auto mb-4 animate-pulse text-purple-400"
+            size={35}
+          />
           <p className="text-sm text-gray-300">
             Checking administrator access...
           </p>
@@ -96,7 +107,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#090711] text-white">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#090711] text-white">
       {/* ANIME BACKGROUND */}
       <div
         className="fixed inset-0 bg-cover bg-center opacity-30"
@@ -168,29 +179,29 @@ export default function AdminPage() {
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="relative z-10 px-5 py-8 sm:px-8 lg:ml-72 lg:px-12">
+      <main className="relative z-10 w-full min-w-0 px-4 py-7 sm:px-8 sm:py-8 lg:ml-72 lg:w-[calc(100%-18rem)] lg:px-12">
         {/* HEADER */}
-        <header className="flex flex-wrap items-center justify-between gap-5 border-b border-white/10 pb-8">
-          <div>
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 border-b border-white/10 pb-7 sm:pb-8">
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-purple-300">
               <ShieldCheck size={19} />
-              <span className="text-xs font-bold uppercase tracking-[0.2em]">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em]">
                 Administrator Panel
               </span>
             </div>
 
-            <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-3 text-3xl sm:text-4xl font-black tracking-tight leading-tight">
               Admin <span className="text-purple-400">Dashboard</span>
             </h1>
 
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mt-2 text-xs sm:text-sm text-gray-400 break-all">
               Welcome back, {adminEmail}
             </p>
           </div>
 
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-xl border border-purple-300/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl transition hover:border-purple-300/50 hover:bg-purple-500/15"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-purple-300/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl transition hover:border-purple-300/50 hover:bg-purple-500/15"
           >
             Visit Website
             <ExternalLink size={16} />
@@ -198,20 +209,20 @@ export default function AdminPage() {
         </header>
 
         {/* WELCOME BANNER */}
-        <section className="relative mt-9 overflow-hidden rounded-3xl border border-purple-300/20 bg-gradient-to-r from-purple-950/80 via-[#24113f]/80 to-indigo-950/70 p-7 shadow-2xl shadow-purple-950/20 backdrop-blur-xl sm:p-10">
+        <section className="relative mt-7 sm:mt-9 overflow-hidden rounded-2xl sm:rounded-3xl border border-purple-300/20 bg-gradient-to-r from-purple-950/80 via-[#24113f]/80 to-indigo-950/70 p-5 sm:p-10 shadow-2xl shadow-purple-950/20 backdrop-blur-xl">
           <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full bg-purple-500/20 blur-3xl" />
 
           <div className="relative z-10 max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-purple-300/20 bg-white/10 px-4 py-2 text-xs text-purple-200">
+            <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-purple-300/20 bg-white/10 px-3 sm:px-4 py-2 text-[9px] sm:text-xs text-purple-200">
               <Sparkles size={14} />
               YOUR ANIMEVERSE CONTROL CENTER
             </div>
 
-            <h2 className="text-2xl font-bold sm:text-3xl">
+            <h2 className="text-xl sm:text-3xl font-bold leading-snug">
               Manage Your Anime Universe.
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-7 text-gray-300">
+            <p className="mt-3 text-xs sm:text-sm leading-6 sm:leading-7 text-gray-300">
               Welcome to your central administration space. Manage anime,
               wallpapers, news and users from one dashboard.
             </p>
@@ -219,20 +230,20 @@ export default function AdminPage() {
         </section>
 
         {/* WEBSITE OVERVIEW */}
-        <section className="mt-10">
+        <section className="mt-9 sm:mt-10">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
               Overview
             </p>
-            <h2 className="mt-2 text-2xl font-bold">
+            <h2 className="mt-2 text-xl sm:text-2xl font-bold">
               Website Statistics
             </h2>
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mt-2 text-xs sm:text-sm text-gray-400">
               A quick overview of your AnimeVerse content.
             </p>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-5 sm:mt-6 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
             {[
               {
                 title: "Anime Collection",
@@ -264,23 +275,24 @@ export default function AdminPage() {
               return (
                 <div
                   key={item.title}
-                  className="group rounded-2xl border border-white/10 bg-[#171322]/70 p-6 shadow-xl shadow-black/10 backdrop-blur-xl transition hover:-translate-y-1 hover:border-purple-400/40 hover:bg-[#201832]/85"
+                  className="min-w-0 rounded-xl sm:rounded-2xl border border-white/10 bg-[#171322]/70 p-3 sm:p-6 shadow-xl shadow-black/10 backdrop-blur-xl transition hover:border-purple-400/40 hover:bg-[#201832]/85"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-400">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 text-xs sm:text-sm text-gray-400 leading-relaxed">
                       {item.title}
                     </span>
 
-                    <div className="rounded-xl border border-purple-300/15 bg-purple-500/15 p-3 text-purple-300">
-                      <Icon size={21} />
+                    <div className="shrink-0 rounded-lg sm:rounded-xl border border-purple-300/15 bg-purple-500/15 p-2 sm:p-3 text-purple-300">
+                      <Icon size={17} className="sm:hidden" />
+                      <Icon size={21} className="hidden sm:block" />
                     </div>
                   </div>
 
-                  <p className="mt-6 text-2xl font-black">
+                  <p className="mt-4 sm:mt-6 text-xl sm:text-2xl font-black break-words">
                     {item.value}
                   </p>
 
-                  <p className="mt-2 text-xs text-gray-500">
+                  <p className="mt-2 text-[10px] sm:text-xs text-gray-500 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -290,51 +302,52 @@ export default function AdminPage() {
         </section>
 
         {/* MANAGEMENT SECTIONS */}
-        <section className="mt-12">
+        <section className="mt-10 sm:mt-12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-purple-300">
               Control Center
             </p>
-            <h2 className="mt-2 text-2xl font-bold">
+            <h2 className="mt-2 text-xl sm:text-2xl font-bold">
               Management Sections
             </h2>
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mt-2 text-xs sm:text-sm text-gray-400">
               Select a section to manage your website.
             </p>
           </div>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-5 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {sections.map((section) => {
               const Icon = section.icon;
 
               return (
                 <div
                   key={section.title}
-                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#171322]/75 p-7 backdrop-blur-xl transition hover:-translate-y-1 hover:border-purple-400/40 hover:bg-[#211832]/90"
+                  className="group relative min-w-0 overflow-hidden rounded-xl sm:rounded-2xl border border-white/10 bg-[#171322]/75 p-5 sm:p-7 backdrop-blur-xl transition hover:border-purple-400/40 hover:bg-[#211832]/90"
                 >
                   <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-purple-500/10 blur-2xl transition group-hover:bg-purple-500/20" />
 
                   <div className="relative z-10 flex items-center justify-between">
-                    <div className="rounded-2xl border border-purple-300/15 bg-purple-500/15 p-4 text-purple-300">
-                      <Icon size={27} />
+                    <div className="rounded-xl sm:rounded-2xl border border-purple-300/15 bg-purple-500/15 p-3 sm:p-4 text-purple-300">
+                      <Icon size={23} className="sm:hidden" />
+                      <Icon size={27} className="hidden sm:block" />
                     </div>
 
-                    <span className="text-sm font-bold tracking-widest text-gray-600">
+                    <span className="text-xs sm:text-sm font-bold tracking-widest text-gray-600">
                       {section.number}
                     </span>
                   </div>
 
-                  <h3 className="relative z-10 mt-6 text-xl font-bold">
+                  <h3 className="relative z-10 mt-5 sm:mt-6 text-lg sm:text-xl font-bold">
                     {section.title}
                   </h3>
 
-                  <p className="relative z-10 mt-2 text-sm leading-6 text-gray-400">
+                  <p className="relative z-10 mt-2 text-xs sm:text-sm leading-6 text-gray-400">
                     {section.description}
                   </p>
 
                   <Link
                     href={section.href}
-                    className="relative z-10 mt-6 inline-flex items-center gap-2 text-sm font-semibold text-purple-300 transition hover:text-white"
+                    className="relative z-10 mt-5 sm:mt-6 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-purple-300 transition hover:text-white"
                   >
                     Open Section
                     <ArrowUpRight size={17} />
@@ -346,11 +359,11 @@ export default function AdminPage() {
         </section>
 
         {/* FOOTER */}
-        <footer className="mt-16 border-t border-white/10 py-7 text-center">
+        <footer className="mt-12 sm:mt-16 border-t border-white/10 py-6 sm:py-7 text-center">
           <p className="text-sm font-semibold tracking-wider">
             ANIME<span className="text-purple-400">VERSE</span>
           </p>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-[10px] sm:text-xs text-gray-500">
             Admin Control Center · © 2026 AnimeVerse
           </p>
         </footer>

@@ -1,5 +1,6 @@
 
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
+
 
 const ANILIST_URL = "https://graphql.anilist.co";
 
@@ -36,6 +37,8 @@ const CHARACTER_QUERY = `
 `;
 
 export async function GET() {
+  await connection();
+
   try {
     const response = await fetch(ANILIST_URL, {
       method: "POST",

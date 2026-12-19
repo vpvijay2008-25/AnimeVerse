@@ -66,175 +66,219 @@ export default function AdminWallpapersPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090f] flex items-center justify-center text-white">
+      <div className="flex min-h-screen items-center justify-center bg-[#09090f] px-4 text-center text-sm text-white">
         Checking administrator access...
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#09090f] p-6 text-white md:p-10">
-      <Link
-        href="/admin"
-        className="inline-flex items-center gap-2 text-purple-300 hover:text-purple-200"
-      >
-        <ArrowLeft size={18} />
-        Back to Dashboard
-      </Link>
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#09090f] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      <div className="mx-auto w-full max-w-[1600px]">
+        <Link
+          href="/admin"
+          className="inline-flex items-center gap-2 text-sm text-purple-300 transition hover:text-purple-200"
+        >
+          <ArrowLeft size={18} />
+          Back to Dashboard
+        </Link>
 
-      <header className="mt-8">
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-purple-500/15 p-3 text-purple-300">
-            <ImageIcon size={28} />
+        <header className="mt-7 sm:mt-8">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+            <div className="shrink-0 rounded-xl bg-purple-500/15 p-2.5 text-purple-300 sm:p-3">
+              <ImageIcon size={25} className="sm:h-7 sm:w-7" />
+            </div>
+
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold leading-tight sm:text-3xl">
+                Wallpaper Management
+              </h1>
+              <p className="mt-2 text-xs leading-relaxed text-gray-400 sm:text-sm">
+                Browse and manage your AnimeVerse wallpaper collection.
+              </p>
+            </div>
           </div>
+        </header>
 
-          <div>
-            <h1 className="text-3xl font-bold">
-              Wallpaper Management
-            </h1>
-            <p className="mt-1 text-sm text-gray-400">
-              Browse and manage your AnimeVerse wallpaper collection.
+        <section className="mt-7 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#141420] p-4 sm:p-5">
+            <ImageIcon className="text-purple-400" size={22} />
+            <p className="mt-3 text-xs text-gray-400 sm:text-sm">
+              Total Wallpapers
+            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
+              {wallpapers.length}
             </p>
           </div>
-        </div>
-      </header>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-white/10 bg-[#141420] p-5">
-          <ImageIcon className="text-purple-400" />
-          <p className="mt-3 text-sm text-gray-400">Total Wallpapers</p>
-          <p className="mt-1 text-2xl font-bold">{wallpapers.length}</p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-[#141420] p-5">
-          <Star className="text-yellow-400" />
-          <p className="mt-3 text-sm text-gray-400">Average Popularity</p>
-          <p className="mt-1 text-2xl font-bold">
-            {Math.round(
-              wallpapers.reduce((total, item) => total + item.popularity, 0) /
-                wallpapers.length
-            )}
-            %
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-[#141420] p-5">
-          <Monitor className="text-blue-400" />
-          <p className="mt-3 text-sm text-gray-400">Categories</p>
-          <p className="mt-1 text-2xl font-bold">
-            {categories.length - 1}
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-10">
-        <div className="flex flex-col gap-4 md:flex-row">
-          <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#141420] px-4 py-3">
-            <Search size={20} className="text-gray-400" />
-
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by wallpaper, anime or character..."
-              className="w-full bg-transparent text-white outline-none placeholder:text-gray-500"
-            />
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#141420] p-4 sm:p-5">
+            <Star className="text-yellow-400" size={22} />
+            <p className="mt-3 text-xs text-gray-400 sm:text-sm">
+              Average Popularity
+            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
+              {Math.round(
+                wallpapers.reduce(
+                  (total, item) => total + item.popularity,
+                  0
+                ) / wallpapers.length
+              )}
+              %
+            </p>
           </div>
 
-          <select
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-            className="rounded-xl border border-white/10 bg-[#141420] px-4 py-3 text-white outline-none"
-          >
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#141420] p-4 sm:col-span-2 sm:p-5 lg:col-span-1">
+            <Monitor className="text-blue-400" size={22} />
+            <p className="mt-3 text-xs text-gray-400 sm:text-sm">
+              Categories
+            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">
+              {categories.length - 1}
+            </p>
+          </div>
+        </section>
 
-        <p className="mt-5 text-sm text-gray-400">
-          Showing {filteredWallpapers.length} of {wallpapers.length} wallpapers
-        </p>
+        <section className="mt-8 sm:mt-10">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
+            <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#141420] px-3 py-3 sm:px-4">
+              <Search
+                size={19}
+                className="shrink-0 text-gray-400"
+              />
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredWallpapers.map((item) => (
-            <article
-              key={item.id}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-[#141420] transition hover:border-purple-400/50"
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by wallpaper, anime or character..."
+                className="min-w-0 w-full bg-transparent text-sm text-white outline-none placeholder:text-xs placeholder:text-gray-500 sm:placeholder:text-sm"
+              />
+            </div>
+
+            <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-[#141420] px-4 py-3 text-sm text-white outline-none sm:w-auto sm:min-w-[180px]"
             >
-              <div
-                className="relative h-64 overflow-hidden"
-                style={{ background: item.gradient }}
+              {categories.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-gray-400 sm:text-sm">
+              Showing{" "}
+              <span className="font-semibold text-white">
+                {filteredWallpapers.length}
+              </span>{" "}
+              of {wallpapers.length} wallpapers
+            </p>
+
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="text-xs text-purple-300 transition hover:text-purple-200"
               >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                  }}
-                />
+                Clear search
+              </button>
+            )}
+          </div>
 
-                <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs">
-                  {item.resolution}
-                </span>
+          <div className="mt-5 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:mt-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredWallpapers.map((item) => (
+              <article
+                key={item.id}
+                className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#141420] transition duration-300 hover:border-purple-400/50"
+              >
+                <div
+                  className="relative h-64 overflow-hidden sm:h-60 lg:h-64"
+                  style={{ background: item.gradient }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
 
-                <span className="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs">
-                  {item.category}
-                </span>
-              </div>
+                  <span className="absolute left-2 top-2 max-w-[65%] truncate rounded-full bg-black/70 px-2.5 py-1 text-[10px] sm:left-3 sm:top-3 sm:px-3 sm:text-xs">
+                    {item.resolution}
+                  </span>
 
-              <div className="p-5">
-                <h2 className="text-lg font-semibold">{item.title}</h2>
+                  <span className="absolute right-2 top-2 max-w-[45%] truncate rounded-full bg-black/70 px-2.5 py-1 text-[10px] sm:right-3 sm:top-3 sm:px-3 sm:text-xs">
+                    {item.category}
+                  </span>
+                </div>
 
-                <p className="mt-1 text-sm text-gray-400">
-                  {item.anime} · {item.character}
-                </p>
+                <div className="p-3 sm:p-4 lg:p-5">
+                  <h2 className="break-words text-sm font-semibold sm:text-base lg:text-lg">
+                    {item.title}
+                  </h2>
 
-                <div className="mt-4 space-y-2 text-sm text-gray-400">
-                  <div className="flex justify-between">
-                    <span>Orientation</span>
-                    <span className="text-white">{item.orientation}</span>
+                  <p className="mt-1 break-words text-xs leading-relaxed text-gray-400 sm:text-sm">
+                    {item.anime} · {item.character}
+                  </p>
+
+                  <div className="mt-4 space-y-3 text-xs text-gray-400 sm:text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Orientation</span>
+                      <span className="text-right text-white">
+                        {item.orientation}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Popularity</span>
+                      <span className="flex shrink-0 items-center gap-1 text-yellow-400">
+                        <Star size={13} />
+                        {item.popularity}%
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Added</span>
+                      <span className="text-right text-white">
+                        {item.date}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex justify-between">
-                    <span>Popularity</span>
-                    <span className="flex items-center gap-1 text-yellow-400">
-                      <Star size={14} />
-                      {item.popularity}%
+                  <div className="mt-4 flex min-w-0 items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-[10px] text-gray-400 sm:text-xs">
+                    {item.orientation === "Portrait" ? (
+                      <Smartphone size={15} className="shrink-0" />
+                    ) : (
+                      <Monitor size={15} className="shrink-0" />
+                    )}
+                    <span className="truncate">
+                      {item.orientation} Wallpaper
                     </span>
                   </div>
-
-                  <div className="flex justify-between">
-                    <span>Added</span>
-                    <span className="text-white">{item.date}</span>
-                  </div>
                 </div>
-
-                <div className="mt-4 flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-gray-400">
-                  {item.orientation === "Portrait" ? (
-                    <Smartphone size={15} />
-                  ) : (
-                    <Monitor size={15} />
-                  )}
-                  {item.orientation} Wallpaper
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {filteredWallpapers.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-white/10 bg-[#141420] p-10 text-center">
-            <ImageIcon className="mx-auto text-gray-500" size={35} />
-            <p className="mt-4 text-gray-300">No wallpapers found.</p>
-            <p className="mt-2 text-sm text-gray-500">
-              Try another search or category.
-            </p>
+              </article>
+            ))}
           </div>
-        )}
-      </section>
+
+          {filteredWallpapers.length === 0 && (
+            <div className="mt-8 rounded-2xl border border-white/10 bg-[#141420] px-4 py-10 text-center sm:mt-10 sm:p-10">
+              <ImageIcon
+                className="mx-auto text-gray-500"
+                size={35}
+              />
+              <p className="mt-4 text-sm text-gray-300 sm:text-base">
+                No wallpapers found.
+              </p>
+              <p className="mt-2 text-xs text-gray-500 sm:text-sm">
+                Try another search or category.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

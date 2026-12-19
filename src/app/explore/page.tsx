@@ -43,7 +43,6 @@ export default function ExplorePage() {
   const [busyAnime, setBusyAnime] = useState<number[]>([]);
   const [message, setMessage] = useState("");
 
-  // Watchlist states
   const [watchlist, setWatchlist] = useState<
     Record<number, WatchStatus>
   >({});
@@ -77,7 +76,6 @@ export default function ExplorePage() {
         if (currentUser) {
           setUserId(currentUser.id);
 
-          // Load favourites
           const { data: savedAnime, error: favouriteError } =
             await supabase
               .from("favourite_anime")
@@ -87,17 +85,13 @@ export default function ExplorePage() {
           if (!active) return;
 
           if (favouriteError) {
-            console.error(
-              "Favourite loading error:",
-              favouriteError
-            );
+            console.error("Favourite loading error:", favouriteError);
           } else {
             setFavourites(
               savedAnime?.map((item) => item.anime_id) || []
             );
           }
 
-          // Load watchlist
           const { data: savedWatchlist, error: watchlistError } =
             await supabase
               .from("anime_watchlist")
@@ -107,10 +101,7 @@ export default function ExplorePage() {
           if (!active) return;
 
           if (watchlistError) {
-            console.error(
-              "Watchlist loading error:",
-              watchlistError
-            );
+            console.error("Watchlist loading error:", watchlistError);
             setMessage("Unable to load your anime watchlist.");
           } else {
             const watchlistMap: Record<number, WatchStatus> = {};
@@ -123,7 +114,6 @@ export default function ExplorePage() {
           }
         }
 
-        // Load anime from AniList API
         const response = await fetch("/api/anime");
 
         if (!response.ok) {
@@ -300,7 +290,6 @@ export default function ExplorePage() {
     }
   }
 
-  // Anime genres
   const genres = [
     "All",
     "Action",
@@ -313,7 +302,7 @@ export default function ExplorePage() {
     "Mystery",
   ];
 
-  // Search and genre filtering
+  // Search and genre filtering.
   const filteredAnime = anime.filter((item) => {
     const title = item.title.english || item.title.romaji;
 
@@ -329,20 +318,20 @@ export default function ExplorePage() {
   });
 
   return (
-    <main className="min-h-screen bg-[#09090f] text-white px-6 py-12">
-      <div className="max-w-7xl mx-auto">
+    <main className="min-h-screen bg-[#09090f] text-white px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto w-full">
 
         {/* Page heading */}
-        <div className="mb-10">
-          <p className="text-purple-400 uppercase tracking-widest text-sm mb-3">
+        <div className="mb-8 sm:mb-10">
+          <p className="text-purple-400 uppercase tracking-widest text-xs sm:text-sm mb-3">
             Discover Anime
           </p>
 
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 leading-tight">
             Explore AnimeVerse
           </h1>
 
-          <p className="text-gray-400">
+          <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
             Discover popular anime from around the world.
           </p>
         </div>
@@ -353,16 +342,16 @@ export default function ExplorePage() {
           placeholder="Search your favourite anime..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full p-4 mb-8 rounded-xl bg-[#171722] border border-gray-700 outline-none focus:border-purple-500"
+          className="w-full min-w-0 p-3 sm:p-4 mb-6 sm:mb-8 text-sm sm:text-base rounded-xl bg-[#171722] border border-gray-700 outline-none focus:border-purple-500"
         />
 
         {/* Genre filters */}
-        <div className="flex flex-wrap gap-3 mb-10">
+        <div className="flex flex-wrap gap-2 sm:gap-3 mb-7 sm:mb-10">
           {genres.map((genre) => (
             <button
               key={genre}
               onClick={() => setSelectedGenre(genre)}
-              className={`px-5 py-2 rounded-full text-sm transition ${
+              className={`px-3 sm:px-5 py-2 rounded-full text-xs sm:text-sm transition ${
                 selectedGenre === genre
                   ? "bg-purple-600 text-white"
                   : "bg-[#171722] text-gray-300 hover:bg-purple-900"
@@ -375,7 +364,7 @@ export default function ExplorePage() {
 
         {/* Status message */}
         {message && (
-          <div className="mb-6 rounded-lg bg-[#171722] border border-purple-500 p-4 text-sm text-purple-300">
+          <div className="mb-6 rounded-lg bg-[#171722] border border-purple-500 p-3 sm:p-4 text-xs sm:text-sm text-purple-300">
             {message}
 
             {!userId && (
@@ -407,7 +396,7 @@ export default function ExplorePage() {
             No anime found. Try another search.
           </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5 lg:gap-6">
             {filteredAnime.map((item) => {
               const isFavourite = favourites.includes(item.id);
               const isBusy = busyAnime.includes(item.id);
@@ -418,7 +407,7 @@ export default function ExplorePage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-[#171722] rounded-xl overflow-hidden border border-gray-800 hover:border-purple-500 transition"
+                  className="min-w-0 bg-[#171722] rounded-xl overflow-hidden border border-gray-800 hover:border-purple-500 transition"
                 >
                   <img
                     src={
@@ -426,27 +415,27 @@ export default function ExplorePage() {
                       item.coverImage.large
                     }
                     alt={item.title.english || item.title.romaji}
-                    className="w-full h-64 object-cover"
+                    className="w-full h-48 sm:h-56 md:h-64 object-cover"
                   />
 
-                  <div className="p-4">
-                    <h2 className="font-semibold text-sm mb-2 line-clamp-2">
+                  <div className="p-2 sm:p-4">
+                    <h2 className="font-semibold text-xs sm:text-sm mb-2 line-clamp-2">
                       {item.title.english || item.title.romaji}
                     </h2>
 
-                    <p className="text-xs text-gray-400 mb-2">
+                    <p className="text-[10px] sm:text-xs text-gray-400 mb-2">
                       {item.seasonYear || "Year unavailable"} ·{" "}
                       {item.episodes ?? "?"} episodes
                     </p>
 
-                    <p className="text-xs text-yellow-400 mb-3">
+                    <p className="text-[10px] sm:text-xs text-yellow-400 mb-3">
                       ★ {item.averageScore ?? "Not rated"}/100
                     </p>
 
                     {/* Anime details */}
                     <Link
                       href={`/anime/${item.id}`}
-                      className="block text-center bg-purple-600 hover:bg-purple-700 rounded-lg py-2 text-xs font-semibold mb-2"
+                      className="block text-center bg-purple-600 hover:bg-purple-700 rounded-lg py-2 text-[10px] sm:text-xs font-semibold mb-2"
                     >
                       View Details
                     </Link>
@@ -455,7 +444,7 @@ export default function ExplorePage() {
                     <button
                       onClick={() => handleFavourite(item)}
                       disabled={isBusy}
-                      className={`w-full rounded-lg py-2 text-xs font-semibold transition mb-3 ${
+                      className={`w-full rounded-lg py-2 px-1 text-[10px] sm:text-xs font-semibold transition mb-3 ${
                         isFavourite
                           ? "bg-pink-600 hover:bg-pink-700 text-white"
                           : "bg-[#292938] hover:bg-pink-900 text-gray-200"
@@ -470,7 +459,7 @@ export default function ExplorePage() {
 
                     {/* Watchlist section */}
                     <div className="border-t border-gray-700 pt-3">
-                      <p className="text-xs text-purple-300 font-semibold mb-2">
+                      <p className="text-[10px] sm:text-xs text-purple-300 font-semibold mb-2">
                         MY WATCHLIST
                       </p>
 
@@ -480,7 +469,7 @@ export default function ExplorePage() {
                             handleWatchlist(item, "Plan to Watch")
                           }
                           disabled={isWatchlistBusy}
-                          className="w-full rounded-lg py-2 text-xs font-semibold bg-purple-700 hover:bg-purple-600 transition disabled:opacity-50"
+                          className="w-full rounded-lg py-2 px-1 text-[10px] sm:text-xs font-semibold bg-purple-700 hover:bg-purple-600 transition disabled:opacity-50"
                         >
                           {isWatchlistBusy
                             ? "Please wait..."
@@ -497,7 +486,7 @@ export default function ExplorePage() {
                               )
                             }
                             disabled={isWatchlistBusy}
-                            className="w-full rounded-lg p-2 text-xs bg-[#292938] border border-purple-500 outline-none mb-2 disabled:opacity-50"
+                            className="w-full min-w-0 rounded-lg p-2 text-[10px] sm:text-xs bg-[#292938] border border-purple-500 outline-none mb-2 disabled:opacity-50"
                           >
                             {watchStatuses.map((status) => (
                               <option key={status} value={status}>
@@ -509,7 +498,7 @@ export default function ExplorePage() {
                           <button
                             onClick={() => removeFromWatchlist(item)}
                             disabled={isWatchlistBusy}
-                            className="w-full rounded-lg py-2 text-xs font-semibold bg-red-950 hover:bg-red-800 text-red-200 transition disabled:opacity-50"
+                            className="w-full rounded-lg py-2 px-1 text-[10px] sm:text-xs font-semibold bg-red-950 hover:bg-red-800 text-red-200 transition disabled:opacity-50"
                           >
                             {isWatchlistBusy
                               ? "Please wait..."

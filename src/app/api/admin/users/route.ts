@@ -1,10 +1,12 @@
 
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 
 export async function GET() {
+  await connection();
+
   try {
     const cookieStore = await cookies();
 

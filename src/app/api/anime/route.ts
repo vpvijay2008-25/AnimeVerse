@@ -1,5 +1,6 @@
 
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
+
 
 
 
@@ -37,6 +38,8 @@ const ANIME_QUERY = `
 `;
 
 export async function GET() {
+  await connection();
+
   try {
     const response = await fetch(ANILIST_URL, {
       method: "POST",

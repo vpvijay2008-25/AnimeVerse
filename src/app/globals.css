@@ -1627,3 +1627,631 @@ button {
     padding: 0 16px;
   }
 }
+
+/* =================================
+   ANIMEVERSE MOBILE NAVBAR FIX
+================================= */
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 9px;
+  cursor: pointer;
+  z-index: 110;
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+    padding: 22px 6%;
+    background: #12101d;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    z-index: 105;
+  }
+
+  .nav-links.show-menu {
+    display: flex;
+  }
+
+  .nav-links a,
+  .nav-links button {
+    font-size: 15px;
+  }
+
+  .nav-links button {
+    color: white;
+    background: #211a30;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 10px 16px;
+  }
+}
+
+
+/* =================================
+   ANIMEVERSE HOMEPAGE MOBILE POLISH
+================================= */
+
+@media (max-width: 700px) {
+  /* Hero section */
+  .hero {
+    min-height: auto;
+    padding: 65px 6% 55px;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+    z-index: 3;
+  }
+
+  .hero h1 {
+    font-size: clamp(39px, 10vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-content > p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .hero-art {
+    pointer-events: none;
+    right: -75px;
+    opacity: 0.12;
+  }
+
+  .hero-buttons {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .hero-buttons a {
+    flex: 1 1 145px;
+    padding: 14px 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 35px;
+  }
+
+  .hero-stats strong {
+    font-size: 14px;
+  }
+
+  .hero-stats span {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  /* Homepage sections */
+  .section,
+  .news-section {
+    padding: 50px 5%;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+
+  .section-heading p {
+    line-height: 1.6;
+  }
+
+  .view-all {
+    margin-top: 5px;
+  }
+
+  /* Wallpaper search */
+  .search-box {
+    width: 100%;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .search-box input {
+    font-size: 12px;
+  }
+
+  /* Wallpaper cards */
+  .wallpaper-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 11px;
+  }
+
+  .wallpaper-art {
+    height: 220px;
+  }
+
+  .card-info h3 {
+    font-size: 12px;
+  }
+
+  /* News cards */
+  .news-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .news-art {
+    height: 190px;
+  }
+
+  .news-content {
+    padding: 17px;
+  }
+
+  /* Discover banner */
+  .discover-banner {
+    margin: 30px 5%;
+    padding: 30px 20px;
+  }
+
+  .discover-banner h2 {
+    font-size: 27px;
+    line-height: 1.3;
+  }
+
+  .discover-banner p {
+    line-height: 1.7;
+  }
+
+  /* Footer */
+  .footer {
+    padding: 30px 6%;
+    gap: 15px;
+  }
+
+  .gallery-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero {
+    padding-left: 5%;
+    padding-right: 5%;
+  }
+
+  .hero h1 {
+    font-size: 39px;
+  }
+
+  .hero-stats {
+    gap: 8px;
+  }
+
+  .wallpaper-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wallpaper-art {
+    height: 280px;
+  }
+
+  .section-heading h2 {
+    font-size: 25px;
+  }
+}
+
+/* =================================
+   ANIMEVERSE WALLPAPER PAGE
+   MOBILE RESPONSIVENESS
+================================= */
+
+@media (max-width: 700px) {
+  .gallery-hero {
+    padding: 55px 5% 45px;
+  }
+
+  .gallery-hero h1 {
+    font-size: clamp(38px, 10vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -2px;
+  }
+
+  .gallery-hero p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .gallery-search {
+    width: 100%;
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .gallery-search input {
+    font-size: 12px;
+  }
+
+  .gallery-container {
+    padding: 35px 5% 65px;
+  }
+
+  .gallery-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .gallery-toolbar h2 {
+    font-size: 23px;
+  }
+
+  .random-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .category-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    gap: 9px;
+    scrollbar-width: thin;
+  }
+
+  .category-chip {
+    flex-shrink: 0;
+    padding: 10px 16px;
+  }
+
+  .filter-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .filter-title {
+    grid-column: 1 / -1;
+  }
+
+  .filter-panel select {
+    width: 100%;
+    min-width: 0;
+    font-size: 11px;
+    padding: 12px 7px;
+  }
+
+  .reset-button {
+    grid-column: 1 / -1;
+    margin: 5px 0 0;
+    padding: 10px;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 7px;
+  }
+
+  .advanced-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 11px;
+  }
+
+  .gallery-card {
+    min-width: 0;
+  }
+
+  .gallery-art {
+    height: 230px;
+  }
+
+  .gallery-art.landscape {
+    height: 155px;
+  }
+
+  .gallery-art.square {
+    height: 190px;
+  }
+
+  .gallery-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery-quality {
+    top: 7px;
+    left: 7px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+
+  .gallery-favorite {
+    top: 7px;
+    right: 7px;
+    width: 33px;
+    height: 33px;
+  }
+
+  .gallery-preview {
+    opacity: 1;
+    transform: none;
+    bottom: 8px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .gallery-card-info {
+    padding: 11px 2px;
+    align-items: flex-start;
+  }
+
+  .gallery-card-info h3 {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .gallery-card-info p {
+    font-size: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .popularity {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .gallery-card-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .gallery-card-bottom > div {
+    flex-wrap: wrap;
+    gap: 7px !important;
+  }
+
+  .gallery-card-bottom button {
+    font-size: 10px;
+  }
+
+  .gallery-card-bottom button[aria-label] {
+    padding: 7px 9px !important;
+    font-size: 10px !important;
+  }
+
+  .load-more {
+    width: 100%;
+  }
+
+  /* Preview popup */
+  .preview-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .preview-modal {
+    width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .preview-art {
+    min-height: 200px;
+  }
+
+  .preview-art span {
+    font-size: 75px;
+  }
+
+  .preview-details {
+    padding: 25px 18px;
+  }
+
+  .preview-details h2 {
+    font-size: 23px;
+  }
+
+  .preview-metadata {
+    gap: 14px;
+    margin: 22px 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .advanced-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-art,
+  .gallery-art.landscape,
+  .gallery-art.square {
+    height: 290px;
+  }
+
+  .gallery-card-info h3 {
+    font-size: 14px;
+  }
+
+  .gallery-card-info p {
+    font-size: 11px;
+  }
+
+  .filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-title,
+  .reset-button {
+    grid-column: 1;
+  }
+
+  .gallery-hero h1 {
+    font-size: 38px;
+  }
+}
+
+/* =========================================
+   ANIMEVERSE - FINAL GLOBAL UI POLISH
+========================================= */
+
+/* Smooth and consistent page behavior */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+/* Better text selection */
+::selection {
+  background: #8b5cf6;
+  color: #ffffff;
+}
+
+/* Consistent interactive transitions */
+a,
+button,
+input,
+select,
+textarea {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #c4a4ff;
+  outline-offset: 3px;
+}
+
+/* Better button interaction */
+button:active {
+  transform: scale(0.98);
+}
+
+/* Consistent disabled states */
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Better image rendering */
+img {
+  max-width: 100%;
+}
+
+/* Consistent card hover effects */
+.news-card,
+.gallery-card,
+.wallpaper-card {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Improved search fields */
+input::placeholder,
+textarea::placeholder {
+  color: #898398;
+  opacity: 1;
+}
+
+/* Better scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #60418c #100d19;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #100d19;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #60418c;
+  border-radius: 20px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #a78bfa;
+}
+
+/* Prevent unwanted horizontal overflow */
+@media (max-width: 700px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  img {
+    height: auto;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

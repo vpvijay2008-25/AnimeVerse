@@ -385,8 +385,8 @@ export default function FavoritesPage() {
 
       {message && (
         <div className="favorites-toast" role="status">
-          {message}
-          <button onClick={() => setMessage("")}>
+          <span>{message}</span>
+          <button onClick={() => setMessage("")} aria-label="Close message">
             <X size={15} />
           </button>
         </div>
@@ -395,13 +395,15 @@ export default function FavoritesPage() {
       <style jsx>{`
         .favorites-page {
           min-height: 100vh;
+          width: 100%;
+          overflow-x: hidden;
           background: #080811;
           color: #fff;
           padding-bottom: 90px;
         }
 
         .favorites-hero {
-          padding: 100px 24px 75px;
+          padding: 90px 24px 70px;
           background:
             radial-gradient(ellipse at 75% 20%, rgba(124, 58, 237, 0.27), transparent 45%),
             linear-gradient(135deg, #111126, #080811 75%);
@@ -411,6 +413,7 @@ export default function FavoritesPage() {
         .favorites-hero-content,
         .favorites-container {
           max-width: 1200px;
+          width: 100%;
           margin: 0 auto;
         }
 
@@ -423,10 +426,11 @@ export default function FavoritesPage() {
 
         .favorites-hero h1 {
           margin: 18px 0;
-          font-size: clamp(42px, 7vw, 68px);
+          font-size: clamp(38px, 7vw, 68px);
           line-height: 1.08;
           font-weight: 900;
           letter-spacing: -2px;
+          overflow-wrap: anywhere;
         }
 
         .favorites-hero h1 span {
@@ -442,6 +446,7 @@ export default function FavoritesPage() {
 
         .favorites-count {
           display: inline-flex;
+          flex-wrap: wrap;
           align-items: center;
           gap: 10px;
           margin-top: 18px;
@@ -458,7 +463,7 @@ export default function FavoritesPage() {
         }
 
         .favorites-container {
-          padding: 55px 24px 0;
+          padding: 50px 24px 0;
         }
 
         .favorites-toolbar {
@@ -494,6 +499,7 @@ export default function FavoritesPage() {
           font-size: 14px;
           font-weight: 700;
           transition: 0.2s;
+          text-align: center;
         }
 
         .browse-button:hover,
@@ -591,18 +597,21 @@ export default function FavoritesPage() {
         }
 
         .favorite-card-info {
-          padding: 17px 16px 12px;
+          padding: 16px 15px 12px;
+          min-width: 0;
         }
 
         .favorite-card-info h3 {
           margin: 0 0 7px;
           font-size: 16px;
+          overflow-wrap: anywhere;
         }
 
         .favorite-card-info p {
           margin: 0;
           color: #9996ad;
           font-size: 12px;
+          overflow-wrap: anywhere;
         }
 
         .favorite-card-footer {
@@ -610,7 +619,7 @@ export default function FavoritesPage() {
           justify-content: space-between;
           align-items: center;
           gap: 8px;
-          padding: 12px 16px 16px;
+          padding: 12px 15px 16px;
           border-top: 1px solid rgba(255,255,255,0.07);
           color: #aaa7bd;
           font-size: 12px;
@@ -620,6 +629,7 @@ export default function FavoritesPage() {
           display: flex;
           align-items: center;
           gap: 7px;
+          min-width: 0;
         }
 
         .favorite-actions button {
@@ -639,12 +649,18 @@ export default function FavoritesPage() {
           background: #34304d;
         }
 
+        .favorite-actions button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
         .favorite-actions .favorite-download {
           padding: 8px 10px;
           background: #7c3aed;
           border-color: #7c3aed;
           font-size: 11px;
           font-weight: 700;
+          white-space: nowrap;
         }
 
         .favorites-empty,
@@ -741,12 +757,14 @@ export default function FavoritesPage() {
           display: flex;
           flex-direction: column;
           justify-content: center;
+          min-width: 0;
           padding: 35px;
         }
 
         .favorite-modal-details h2 {
           margin: 17px 0 8px;
           font-size: 27px;
+          overflow-wrap: anywhere;
         }
 
         .favorite-modal-details > p {
@@ -775,6 +793,8 @@ export default function FavoritesPage() {
 
         .favorite-metadata strong {
           color: white;
+          text-align: right;
+          overflow-wrap: anywhere;
         }
 
         .favorite-modal-download,
@@ -799,6 +819,12 @@ export default function FavoritesPage() {
           color: #d8c8ff;
         }
 
+        .favorite-modal-download:disabled,
+        .favorite-modal-remove:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
         .favorites-toast {
           position: fixed;
           right: 24px;
@@ -807,6 +833,7 @@ export default function FavoritesPage() {
           display: flex;
           align-items: center;
           gap: 15px;
+          max-width: calc(100vw - 32px);
           padding: 14px 18px;
           border: 1px solid rgba(167,139,250,0.3);
           border-radius: 10px;
@@ -816,9 +843,14 @@ export default function FavoritesPage() {
           font-size: 13px;
         }
 
+        .favorites-toast span {
+          overflow-wrap: anywhere;
+        }
+
         .favorites-toast button {
           display: grid;
           place-items: center;
+          flex-shrink: 0;
           border: none;
           background: transparent;
           color: white;
@@ -833,21 +865,40 @@ export default function FavoritesPage() {
 
         @media (max-width: 700px) {
           .favorites-hero {
-            padding: 75px 20px 55px;
+            padding: 65px 20px 50px;
+          }
+
+          .favorites-hero h1 {
+            font-size: clamp(38px, 9vw, 52px);
+            letter-spacing: -1.5px;
+          }
+
+          .favorites-hero p {
+            font-size: 14px;
           }
 
           .favorites-container {
-            padding: 38px 18px 0;
+            padding: 35px 18px 0;
           }
 
           .favorites-toolbar {
-            align-items: flex-start;
+            align-items: stretch;
             flex-direction: column;
+            gap: 16px;
+          }
+
+          .favorites-toolbar h2 {
+            font-size: 23px;
+          }
+
+          .browse-button {
+            width: 100%;
+            min-height: 45px;
           }
 
           .favorites-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+            gap: 15px 11px;
           }
 
           .favorite-image-container {
@@ -856,35 +907,138 @@ export default function FavoritesPage() {
 
           .favorite-preview {
             opacity: 1;
+            bottom: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+          }
+
+          .favorite-card-info {
+            padding: 12px 10px 10px;
+          }
+
+          .favorite-card-info h3 {
+            font-size: 13px;
+            line-height: 1.5;
+          }
+
+          .favorite-card-info p {
+            font-size: 10px;
+            line-height: 1.5;
           }
 
           .favorite-card-footer {
             align-items: flex-start;
             flex-direction: column;
+            padding: 11px 10px 12px;
+            gap: 10px;
+          }
+
+          .favorite-actions {
+            width: 100%;
+            gap: 6px;
+          }
+
+          .favorite-actions button {
+            padding: 8px;
+          }
+
+          .favorite-actions .favorite-download {
+            flex: 1;
+            font-size: 10px;
+            padding: 8px 6px;
+          }
+
+          .favorite-modal-overlay {
+            padding: 12px;
+            align-items: center;
           }
 
           .favorite-modal {
             grid-template-columns: 1fr;
+            width: 100%;
+            max-height: 92dvh;
+            overflow-y: auto;
           }
 
-          .favorite-modal-image,
+          .favorite-modal-image {
+            min-height: 220px;
+            max-height: 310px;
+          }
+
           .favorite-modal-image img {
-            min-height: 260px;
-            max-height: 350px;
+            min-height: 220px;
+            max-height: 310px;
           }
 
           .favorite-modal-details {
-            padding: 25px;
+            padding: 22px 18px;
+          }
+
+          .favorite-modal-details h2 {
+            font-size: 22px;
+            margin-top: 12px;
+          }
+
+          .favorite-metadata {
+            gap: 11px;
+            margin: 18px 0;
+          }
+
+          .favorites-toast {
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            max-width: none;
+            justify-content: space-between;
           }
         }
 
-        @media (max-width: 420px) {
+        @media (max-width: 390px) {
+          .favorites-hero {
+            padding: 55px 16px 42px;
+          }
+
+          .favorites-hero h1 {
+            font-size: 38px;
+          }
+
+          .favorites-container {
+            padding-left: 14px;
+            padding-right: 14px;
+          }
+
           .favorites-grid {
             grid-template-columns: 1fr;
+            gap: 18px;
           }
 
           .favorite-image-container {
-            height: 300px;
+            height: 290px;
+          }
+
+          .favorite-card-info h3 {
+            font-size: 15px;
+          }
+
+          .favorite-card-info p {
+            font-size: 11px;
+          }
+
+          .favorite-card-footer {
+            flex-direction: row;
+            align-items: center;
+          }
+
+          .favorite-actions {
+            width: auto;
+          }
+
+          .favorites-empty h3 {
+            font-size: 20px;
+          }
+
+          .favorite-modal-details {
+            padding: 20px 15px;
           }
         }
       `}</style>

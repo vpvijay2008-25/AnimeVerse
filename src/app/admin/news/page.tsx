@@ -104,27 +104,28 @@ export default function AdminNewsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#090914] text-white p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#090914] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+      <div className="mx-auto w-full max-w-[1500px]">
 
         <button
           onClick={() => router.push("/admin")}
-          className="mb-6 text-purple-400 hover:text-purple-300"
+          className="mb-6 inline-flex items-center gap-2 text-sm text-purple-400 transition hover:text-purple-300 sm:text-base"
         >
           ← Back to Dashboard
         </button>
 
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-          <div>
-            <p className="text-purple-400 text-sm font-semibold tracking-widest">
+        {/* Page Heading */}
+        <div className="mb-7 flex min-w-0 flex-col gap-4 sm:mb-8 sm:gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-widest text-purple-400 sm:text-sm">
               ANIMEVERSE ADMIN
             </p>
 
-            <h1 className="text-3xl md:text-4xl font-bold mt-2">
+            <h1 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl md:text-4xl">
               News Management
             </h1>
 
-            <p className="text-gray-400 mt-2">
+            <p className="mt-2 text-xs leading-relaxed text-gray-400 sm:text-sm md:text-base">
               Monitor the latest anime news from external publishers.
             </p>
           </div>
@@ -132,50 +133,60 @@ export default function AdminNewsPage() {
           <button
             onClick={loadNews}
             disabled={loading}
-            className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 px-5 py-3 rounded-xl font-semibold"
+            className="w-full rounded-xl bg-purple-600 px-5 py-3 text-sm font-semibold transition hover:bg-purple-700 disabled:opacity-50 sm:text-base md:w-auto md:shrink-0"
           >
             {loading ? "Refreshing..." : "↻ Refresh News"}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        {/* Statistics */}
+        <section className="mb-7 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:mb-8 sm:gap-4 lg:grid-cols-3">
 
-          <div className="bg-[#151526] border border-white/10 rounded-2xl p-6">
-            <p className="text-gray-400 text-sm">Total Articles</p>
-            <h2 className="text-3xl font-bold mt-2">
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151526] p-4 sm:p-6">
+            <p className="text-xs text-gray-400 sm:text-sm">
+              Total Articles
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">
               {articles.length}
             </h2>
           </div>
 
-          <div className="bg-[#151526] border border-white/10 rounded-2xl p-6">
-            <p className="text-gray-400 text-sm">News Sources</p>
-            <h2 className="text-3xl font-bold mt-2">2</h2>
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151526] p-4 sm:p-6">
+            <p className="text-xs text-gray-400 sm:text-sm">
+              News Sources
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">
+              2
+            </h2>
           </div>
 
-          <div className="bg-[#151526] border border-white/10 rounded-2xl p-6">
-            <p className="text-gray-400 text-sm">Filtered Articles</p>
-            <h2 className="text-3xl font-bold mt-2">
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#151526] p-4 min-[480px]:col-span-2 sm:p-6 lg:col-span-1">
+            <p className="text-xs text-gray-400 sm:text-sm">
+              Filtered Articles
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tabular-nums sm:text-3xl">
               {filteredArticles.length}
             </h2>
           </div>
 
-        </div>
+        </section>
 
-        <div className="bg-[#151526] border border-white/10 rounded-2xl p-5 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Search and Filter */}
+        <section className="mb-7 rounded-2xl border border-white/10 bg-[#151526] p-3 sm:mb-8 sm:p-5">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
 
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search anime news..."
-              className="w-full bg-[#090914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
+              className="w-full min-w-0 rounded-xl border border-white/10 bg-[#090914] px-4 py-3 text-sm outline-none transition focus:border-purple-500 sm:text-base"
             />
 
             <select
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              className="w-full bg-[#090914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-purple-500"
+              className="w-full min-w-0 rounded-xl border border-white/10 bg-[#090914] px-4 py-3 text-sm outline-none transition focus:border-purple-500 sm:text-base"
             >
               <option value="All">All News Sources</option>
               <option value="Crunchyroll News">Crunchyroll News</option>
@@ -183,61 +194,67 @@ export default function AdminNewsPage() {
             </select>
 
           </div>
-        </div>
+        </section>
 
+        {/* News Articles */}
         {loading ? (
-          <p className="text-center text-gray-400 py-16">
+          <div className="py-16 text-center text-sm text-gray-400">
             Loading anime news...
-          </p>
+          </div>
         ) : error ? (
-          <div className="text-center py-16">
-            <p className="text-red-400 mb-4">{error}</p>
+          <div className="px-4 py-12 text-center sm:py-16">
+            <p className="mb-4 break-words text-sm text-red-400">
+              {error}
+            </p>
             <button
               onClick={loadNews}
-              className="bg-purple-600 px-5 py-2 rounded-lg"
+              className="rounded-lg bg-purple-600 px-5 py-2.5 text-sm transition hover:bg-purple-700"
             >
               Try Again
             </button>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <p className="text-center text-gray-400 py-16">
+          <div className="py-16 text-center text-sm text-gray-400">
             No news articles found.
-          </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-4 min-[520px]:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+
             {filteredArticles.map((article) => (
               <article
                 key={article.id}
-                className="bg-[#151526] border border-white/10 rounded-2xl overflow-hidden hover:border-purple-500/60 transition"
+                className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#151526] transition duration-300 hover:border-purple-500/60"
               >
                 {article.image ? (
                   <img
                     src={article.image}
                     alt={article.title}
-                    className="w-full h-48 object-cover"
+                    loading="lazy"
+                    className="h-48 w-full object-cover sm:h-52"
                   />
                 ) : (
-                  <div className="w-full h-48 bg-gradient-to-br from-purple-900 to-[#151526] flex items-center justify-center">
+                  <div className="flex h-48 w-full items-center justify-center bg-gradient-to-br from-purple-900 to-[#151526] sm:h-52">
                     <span className="text-4xl">✦</span>
                   </div>
                 )}
 
-                <div className="p-5">
-                  <div className="flex justify-between items-center gap-2 mb-3">
-                    <span className="text-xs text-purple-300 bg-purple-500/10 px-3 py-1 rounded-full">
+                <div className="min-w-0 p-3 sm:p-5">
+
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="max-w-full break-words rounded-full bg-purple-500/10 px-3 py-1 text-[10px] text-purple-300 sm:text-xs">
                       {article.source}
                     </span>
 
-                    <span className="text-xs text-gray-500">
+                    <span className="text-[10px] text-gray-500 sm:text-xs">
                       {formatDate(article.date)}
                     </span>
                   </div>
 
-                  <h2 className="font-bold text-lg leading-snug mb-3">
+                  <h2 className="mb-3 break-words text-sm font-bold leading-snug sm:text-lg">
                     {article.title}
                   </h2>
 
-                  <p className="text-gray-400 text-sm leading-relaxed line-clamp-3">
+                  <p className="line-clamp-3 break-words text-xs leading-relaxed text-gray-400 sm:text-sm">
                     {article.description}
                   </p>
 
@@ -245,13 +262,15 @@ export default function AdminNewsPage() {
                     href={article.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-block mt-5 text-purple-400 hover:text-purple-300 font-semibold text-sm"
+                    className="mt-5 inline-block break-words text-xs font-semibold text-purple-400 transition hover:text-purple-300 sm:text-sm"
                   >
                     Read Original Article →
                   </a>
+
                 </div>
               </article>
             ))}
+
           </div>
         )}
 

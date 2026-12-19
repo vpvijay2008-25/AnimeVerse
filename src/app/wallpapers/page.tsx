@@ -23,6 +23,8 @@ export default function WallpapersPage() {
   const [category, setCategory] = useState("All");
   const [resolution, setResolution] = useState("All");
   const [orientation, setOrientation] = useState("All");
+  const [anime, setAnime] = useState("All");
+  const [character, setCharacter] = useState("All");
   const [sort, setSort] = useState("popular");
   const [favorites, setFavorites] = useState<number[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
@@ -87,6 +89,16 @@ export default function WallpapersPage() {
     "Romance",
   ];
 
+  const animeOptions = useMemo(
+    () => ["All", ...Array.from(new Set(wallpapers.map((item) => item.anime))).sort()],
+    []
+  );
+
+  const characterOptions = useMemo(
+    () => ["All", ...Array.from(new Set(wallpapers.map((item) => item.character))).sort()],
+    []
+  );
+
   const filteredWallpapers = useMemo(() => {
     let result = wallpapers.filter((item) => {
       const query = search.toLowerCase();
@@ -105,11 +117,17 @@ export default function WallpapersPage() {
       const matchesOrientation =
         orientation === "All" || item.orientation === orientation;
 
+      const matchesAnime = anime === "All" || item.anime === anime;
+      const matchesCharacter =
+        character === "All" || item.character === character;
+
       return (
         matchesSearch &&
         matchesCategory &&
         matchesResolution &&
-        matchesOrientation
+        matchesOrientation &&
+        matchesAnime &&
+        matchesCharacter
       );
     });
 
@@ -117,12 +135,18 @@ export default function WallpapersPage() {
       result.sort((a, b) => b.popularity - a.popularity);
     } else if (sort === "newest") {
       result.sort((a, b) => b.date.localeCompare(a.date));
+    } else if (sort === "leastPopular") {
+      result.sort((a, b) => a.popularity - b.popularity);
+    } else if (sort === "oldest") {
+      result.sort((a, b) => a.date.localeCompare(b.date));
     } else if (sort === "az") {
       result.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sort === "za") {
+      result.sort((a, b) => b.title.localeCompare(a.title));
     }
 
     return result;
-  }, [search, category, resolution, orientation, sort]);
+  }, [search, category, resolution, orientation, anime, character, sort]);
 
   const selectedWallpaper = wallpapers.find(
     (item) => item.id === selected
@@ -187,6 +211,8 @@ export default function WallpapersPage() {
     setCategory("All");
     setResolution("All");
     setOrientation("All");
+    setAnime("All");
+    setCharacter("All");
     setSort("popular");
     setVisibleCount(8);
   }
@@ -318,7 +344,10 @@ export default function WallpapersPage() {
 
           <select
             value={resolution}
-            onChange={(e) => setResolution(e.target.value)}
+            onChange={(e) => {
+              setResolution(e.target.value);
+              setVisibleCount(8);
+            }}
           >
             <option value="All">All Resolutions</option>
             <option value="Full HD">Full HD</option>
@@ -328,7 +357,10 @@ export default function WallpapersPage() {
 
           <select
             value={orientation}
-            onChange={(e) => setOrientation(e.target.value)}
+            onChange={(e) => {
+              setOrientation(e.target.value);
+              setVisibleCount(8);
+            }}
           >
             <option value="All">All Orientations</option>
             <option value="Portrait">Portrait</option>
@@ -337,12 +369,46 @@ export default function WallpapersPage() {
           </select>
 
           <select
+            value={anime}
+            onChange={(e) => {
+              setAnime(e.target.value);
+              setVisibleCount(8);
+            }}
+          >
+            {animeOptions.map((item) => (
+              <option key={item} value={item}>
+                {item === "All" ? "All Anime" : item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={character}
+            onChange={(e) => {
+              setCharacter(e.target.value);
+              setVisibleCount(8);
+            }}
+          >
+            {characterOptions.map((item) => (
+              <option key={item} value={item}>
+                {item === "All" ? "All Characters" : item}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setVisibleCount(8);
+            }}
           >
             <option value="popular">Most Popular</option>
+            <option value="leastPopular">Least Popular</option>
             <option value="newest">Recently Added</option>
+            <option value="oldest">Oldest First</option>
             <option value="az">Name: A to Z</option>
+            <option value="za">Name: Z to A</option>
           </select>
 
           <button className="reset-button" onClick={resetFilters}>

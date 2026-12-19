@@ -6,6 +6,25 @@ import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import {
+  User,
+  Mail,
+  Camera,
+  Heart,
+  Bookmark,
+  FolderHeart,
+  LogOut,
+  Edit3,
+  Check,
+  X,
+  Sparkles,
+  Image as ImageIcon,
+  ShieldCheck,
+  Loader2,
+  ArrowUpRight,
+  Clapperboard,
+  Star,
+} from "lucide-react";
 
 const animeGenres = [
   "Action",
@@ -54,7 +73,6 @@ export default function ProfilePage() {
   const [favoriteGenres, setFavoriteGenres] = useState<string[]>([]);
   const [savingGenres, setSavingGenres] = useState(false);
 
-  // Favourite wallpaper states
   const [favoriteWallpapers, setFavoriteWallpapers] = useState<
     FavouriteWallpaper[]
   >([]);
@@ -87,7 +105,6 @@ export default function ProfilePage() {
       setAvatarUrl(user.user_metadata?.avatar_url || "");
       setFavoriteGenres(user.user_metadata?.favorite_genres || []);
 
-      // Load this user's favourite wallpapers.
       const { data: wallpaperData, error: wallpaperError } =
         await supabase
           .from("favourite_wallpapers")
@@ -278,7 +295,6 @@ export default function ProfilePage() {
     setErrorMessage("");
   }
 
-  // Remove a wallpaper from the user's favourites.
   async function handleRemoveWallpaper(wallpaperId: number) {
     if (!userId) return;
 
@@ -325,258 +341,467 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#09090f] text-white flex items-center justify-center">
-        Loading your profile...
+      <main className="min-h-screen bg-[#09090f] text-white flex items-center justify-center px-4">
+        <div className="text-center">
+          <Loader2 className="w-9 h-9 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400 text-sm sm:text-base">
+            Loading your AnimeVerse profile...
+          </p>
+        </div>
       </main>
     );
   }
 
+  const quickLinks = [
+    {
+      title: "My Favorites",
+      description: "Your saved wallpapers",
+      href: "/favorites",
+      icon: Heart,
+    },
+    {
+      title: "My Collections",
+      description: "Organized wallpaper collections",
+      href: "/collections",
+      icon: FolderHeart,
+    },
+    {
+      title: "My Watchlist",
+      description: "Anime you want to watch",
+      href: "/watchlist",
+      icon: Bookmark,
+    },
+    {
+      title: "Explore Anime",
+      description: "Discover your next anime",
+      href: "/explore",
+      icon: Clapperboard,
+    },
+  ];
+
   return (
-    <main className="min-h-screen bg-[#09090f] text-white px-6 py-12">
-      <div className="max-w-3xl mx-auto">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#09090f] text-white px-4 sm:px-6 py-7 sm:py-12">
+      <div className="max-w-6xl w-full mx-auto">
+
         <Link
           href="/"
-          className="text-purple-400 hover:text-purple-300 text-sm"
+          className="inline-flex items-center gap-2 text-sm text-purple-400 hover:text-purple-300 transition"
         >
           ← Back to Home
         </Link>
 
-        <div className="mt-10 bg-[#171722] border border-gray-800 rounded-2xl p-8">
-          <div className="text-center mb-8">
-            {previewUrl || avatarUrl ? (
-              <img
-                src={previewUrl || avatarUrl}
-                alt="Profile picture"
-                className="w-28 h-28 mx-auto rounded-full object-cover border-4 border-purple-500 mb-4"
-              />
-            ) : (
-              <div className="w-28 h-28 mx-auto rounded-full bg-purple-600 flex items-center justify-center text-4xl font-bold mb-4">
-                {name.charAt(0).toUpperCase()}
-              </div>
-            )}
+        {/* Profile Hero */}
+        <section className="relative overflow-hidden mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl border border-purple-500/20 bg-gradient-to-br from-[#211333] via-[#171722] to-[#10101a] p-5 sm:p-10">
+          <div className="absolute -top-24 -right-20 w-72 h-72 bg-purple-600/20 blur-3xl rounded-full pointer-events-none" />
+          <div className="absolute -bottom-24 -left-20 w-64 h-64 bg-pink-600/10 blur-3xl rounded-full pointer-events-none" />
 
-            <h1 className="text-3xl font-bold">My Profile</h1>
-
-            <p className="text-gray-400 mt-2">
-              Welcome to your AnimeVerse account!
-            </p>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="mt-5 bg-gray-700 hover:bg-gray-600 px-5 py-2 rounded-lg text-sm font-semibold transition"
-            >
-              Choose Profile Picture
-            </button>
-
-            {selectedFile && (
-              <div className="mt-4">
-                <p className="text-sm text-gray-400 mb-3">
-                  Selected: {selectedFile.name}
-                </p>
-
-                <button
-                  onClick={handleAvatarUpload}
-                  disabled={uploading}
-                  className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 px-6 py-2 rounded-lg font-semibold transition"
-                >
-                  {uploading ? "Uploading..." : "Upload Picture"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          {message && (
-            <div className="mb-5 p-3 rounded-lg bg-green-900/30 border border-green-700 text-green-300 text-center">
-              {message}
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="mb-5 p-3 rounded-lg bg-red-900/30 border border-red-700 text-red-300 text-center">
-              {errorMessage}
-            </div>
-          )}
-
-          <div className="space-y-5">
-            <div className="bg-[#09090f] p-5 rounded-xl border border-gray-800">
-              <p className="text-sm text-gray-400 mb-3">Full Name</p>
-
-              {isEditing ? (
-                <input
-                  type="text"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-[#171722] border border-purple-500 rounded-lg px-4 py-3 text-white outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Enter your full name"
+          <div className="relative flex flex-col md:flex-row md:items-center gap-6 sm:gap-7">
+            <div className="relative shrink-0 mx-auto md:mx-0">
+              {previewUrl || avatarUrl ? (
+                <img
+                  src={previewUrl || avatarUrl}
+                  alt="Profile picture"
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-purple-400 shadow-xl shadow-purple-900/30"
                 />
               ) : (
-                <p className="font-semibold text-lg">{name}</p>
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center text-5xl font-bold border-4 border-purple-300/40 shadow-xl">
+                  {name.charAt(0).toUpperCase()}
+                </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Choose profile picture"
+                className="absolute bottom-1 right-1 p-3 rounded-full bg-purple-600 hover:bg-purple-500 border-4 border-[#211333] transition"
+              >
+                <Camera size={18} />
+              </button>
             </div>
 
-            <div className="bg-[#09090f] p-5 rounded-xl border border-gray-800">
-              <p className="text-sm text-gray-400 mb-2">
-                Email Address
-              </p>
+            <div className="flex-1 min-w-0 text-center md:text-left">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/20 text-purple-300 text-xs font-semibold mb-3">
+                <Sparkles size={14} />
+                ANIMEVERSE MEMBER
+              </div>
 
-              <p className="font-semibold text-lg break-all">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold break-words">
+                {name}
+              </h1>
+
+              <p className="text-gray-300 mt-2 flex items-center justify-center md:justify-start gap-2 break-all text-xs sm:text-sm">
+                <Mail size={15} className="shrink-0" />
                 {email}
               </p>
 
-              <p className="text-xs text-gray-500 mt-2">
-                Email address cannot be changed here.
-              </p>
+              <div className="flex flex-col min-[380px]:flex-row flex-wrap justify-center md:justify-start gap-3 mt-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditing(true);
+                    setMessage("");
+                    setErrorMessage("");
+                  }}
+                  className="inline-flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-500 px-5 py-3 rounded-xl text-sm font-semibold transition"
+                >
+                  <Edit3 size={16} />
+                  Edit Profile
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 px-5 py-3 rounded-xl text-sm font-semibold transition disabled:opacity-50"
+                >
+                  {loggingOut ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <LogOut size={16} />
+                  )}
+                  {loggingOut ? "Logging Out..." : "Logout"}
+                </button>
+              </div>
             </div>
 
-            <div className="bg-[#09090f] p-5 rounded-xl border border-gray-800">
-              <h2 className="text-xl font-bold mb-2">
-                Anime Preferences
-              </h2>
-
-              <p className="text-sm text-gray-400 mb-5">
-                Select your favourite anime genres.
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {animeGenres.map((genre) => (
-                  <button
-                    key={genre}
-                    type="button"
-                    onClick={() => {
-                      setFavoriteGenres((previous) =>
-                        previous.includes(genre)
-                          ? previous.filter((item) => item !== genre)
-                          : [...previous, genre]
-                      );
-                    }}
-                    className={`rounded-lg border px-3 py-3 text-sm font-semibold transition ${
-                      favoriteGenres.includes(genre)
-                        ? "bg-purple-600 border-purple-500 text-white"
-                        : "bg-[#171722] border-gray-700 text-gray-300 hover:border-purple-500"
-                    }`}
-                  >
-                    {favoriteGenres.includes(genre) ? "✓ " : ""}
-                    {genre}
-                  </button>
-                ))}
-              </div>
-
-              <p className="text-gray-400 text-sm mt-4">
-                Selected: {favoriteGenres.length} genres
-              </p>
-
-              <button
-                onClick={handleSaveGenres}
-                disabled={savingGenres}
-                className="w-full mt-5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 rounded-lg py-3 font-semibold transition"
-              >
-                {savingGenres ? "Saving..." : "Save Preferences"}
-              </button>
+            <div className="hidden lg:flex flex-col items-center justify-center bg-black/20 border border-white/10 rounded-2xl p-5 min-w-36">
+              <ShieldCheck size={30} className="text-purple-300 mb-2" />
+              <span className="text-sm font-semibold">Your Account</span>
+              <span className="text-xs text-gray-400 mt-1">Protected</span>
             </div>
           </div>
 
-          {isEditing ? (
-            <div className="flex gap-4 mt-8">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          {selectedFile && (
+            <div className="relative mt-6 p-4 rounded-xl bg-black/30 border border-purple-400/20">
+              <p className="text-sm text-gray-300 mb-3 break-all">
+                Selected image: {selectedFile.name}
+              </p>
+
+              <div className="flex flex-col min-[380px]:flex-row flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleAvatarUpload}
+                  disabled={uploading}
+                  className="inline-flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 px-5 py-3 rounded-lg text-sm font-semibold"
+                >
+                  {uploading ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <Check size={16} />
+                  )}
+                  {uploading ? "Uploading..." : "Upload Picture"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFile(null);
+                    setPreviewUrl("");
+                    if (fileInputRef.current) {
+                      fileInputRef.current.value = "";
+                    }
+                  }}
+                  disabled={uploading}
+                  className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 px-5 py-3 rounded-lg text-sm"
+                >
+                  <X size={16} />
+                  Cancel
+                </button>
+              </div>
+
+              <p className="text-xs text-gray-500 mt-3">
+                JPG, PNG or other image formats. Maximum size: 5 MB.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Notifications */}
+        {message && (
+          <div className="mt-5 p-4 rounded-xl bg-green-900/20 border border-green-700/40 text-green-300 text-sm flex items-start gap-2 break-words">
+            <Check size={18} className="shrink-0" />
+            {message}
+          </div>
+        )}
+
+        {errorMessage && (
+          <div className="mt-5 p-4 rounded-xl bg-red-900/20 border border-red-700/40 text-red-300 text-sm break-words">
+            {errorMessage}
+          </div>
+        )}
+
+        {/* Account Statistics */}
+        <section className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-7">
+          <div className="bg-[#171722] border border-gray-800 rounded-2xl p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs sm:text-sm text-gray-400">Saved Wallpapers</p>
+              <Heart className="text-pink-400 shrink-0" size={21} />
+            </div>
+            <p className="text-3xl font-bold mt-3">
+              {favoriteWallpapers.length}
+            </p>
+            <p className="text-xs text-gray-500 mt-1">Your favourites</p>
+          </div>
+
+          <div className="bg-[#171722] border border-gray-800 rounded-2xl p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs sm:text-sm text-gray-400">Favourite Genres</p>
+              <Star className="text-yellow-400 shrink-0" size={21} />
+            </div>
+            <p className="text-3xl font-bold mt-3">
+              {favoriteGenres.length}
+            </p>
+            <p className="text-xs text-gray-500 mt-1">Your anime interests</p>
+          </div>
+
+          <div className="bg-[#171722] border border-gray-800 rounded-2xl p-4 sm:p-5 min-[380px]:col-span-2 lg:col-span-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs sm:text-sm text-gray-400">Account Status</p>
+              <ShieldCheck className="text-green-400 shrink-0" size={21} />
+            </div>
+            <p className="text-2xl font-bold mt-3 text-green-400">Active</p>
+            <p className="text-xs text-gray-500 mt-1">Signed in to AnimeVerse</p>
+          </div>
+        </section>
+
+        {/* Quick Navigation */}
+        <section className="mt-9 sm:mt-12">
+          <div className="mb-5">
+            <p className="text-purple-400 text-xs font-bold tracking-[0.2em]">
+              YOUR ANIMEVERSE
+            </p>
+            <h2 className="text-xl sm:text-2xl font-bold mt-2">Quick Access</h2>
+            <p className="text-gray-400 text-xs sm:text-sm mt-1">
+              Jump straight to your personal sections.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {quickLinks.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group min-w-0 bg-[#171722] border border-gray-800 hover:border-purple-500/60 rounded-2xl p-4 sm:p-5 transition hover:-translate-y-1"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-500/15 text-purple-300 flex items-center justify-center">
+                      <Icon size={21} />
+                    </div>
+                    <ArrowUpRight
+                      size={18}
+                      className="text-gray-500 group-hover:text-purple-300 transition"
+                    />
+                  </div>
+                  <h3 className="font-bold mt-4 sm:mt-5 text-sm sm:text-base">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-1">
+                    {item.description}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Edit Profile */}
+        {isEditing && (
+          <section className="mt-9 sm:mt-12 bg-[#171722] border border-purple-500/30 rounded-2xl p-5 sm:p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-300 shrink-0">
+                <User size={20} />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-bold">Edit Your Profile</h2>
+                <p className="text-xs text-gray-400 mt-1">
+                  Update your personal information.
+                </p>
+              </div>
+            </div>
+
+            <label className="block text-sm text-gray-300 mb-2">
+              Full Name
+            </label>
+
+            <input
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+              className="w-full min-w-0 bg-[#09090f] border border-gray-700 focus:border-purple-500 rounded-xl px-4 py-3 text-white outline-none transition"
+              placeholder="Enter your full name"
+            />
+
+            <p className="text-xs text-gray-500 mt-2 break-all">
+              Email: {email} (cannot be changed here)
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 mt-6">
               <button
+                type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 rounded-lg py-3 font-semibold transition"
+                className="flex-1 inline-flex justify-center items-center gap-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 rounded-xl py-3 font-semibold transition"
               >
+                {saving ? (
+                  <Loader2 size={17} className="animate-spin" />
+                ) : (
+                  <Check size={17} />
+                )}
                 {saving ? "Saving..." : "Save Changes"}
               </button>
 
               <button
+                type="button"
                 onClick={handleCancel}
                 disabled={saving}
-                className="flex-1 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 rounded-lg py-3 font-semibold transition"
+                className="flex-1 inline-flex justify-center items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl py-3 font-semibold transition"
               >
+                <X size={17} />
                 Cancel
               </button>
             </div>
-          ) : (
-            <button
-              onClick={() => {
-                setIsEditing(true);
-                setMessage("");
-                setErrorMessage("");
-              }}
-              className="w-full mt-8 bg-purple-600 hover:bg-purple-700 rounded-lg py-3 font-semibold transition"
-            >
-              Edit Profile
-            </button>
-          )}
+          </section>
+        )}
 
-          <button
-            onClick={handleLogout}
-            disabled={loggingOut || saving || uploading}
-            className="w-full mt-4 bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-lg py-3 font-semibold transition"
-          >
-            {loggingOut ? "Logging Out..." : "Logout"}
-          </button>
-        </div>
-
-        {/* Favourite Wallpapers Section */}
-        <section className="mt-10">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        {/* Anime Preferences */}
+        <section className="mt-9 sm:mt-12 bg-[#171722] border border-gray-800 rounded-2xl p-5 sm:p-8">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-pink-500/10 text-pink-300 flex items-center justify-center shrink-0">
+              <Sparkles size={22} />
+            </div>
             <div>
-              <p className="text-purple-400 text-sm font-semibold tracking-widest">
+              <h2 className="text-lg sm:text-xl font-bold">Anime Preferences</h2>
+              <p className="text-xs text-gray-400">
+                Customize your favourite anime genres.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mt-6">
+            {animeGenres.map((genre) => {
+              const selected = favoriteGenres.includes(genre);
+
+              return (
+                <button
+                  key={genre}
+                  type="button"
+                  onClick={() => {
+                    setFavoriteGenres((previous) =>
+                      previous.includes(genre)
+                        ? previous.filter((item) => item !== genre)
+                        : [...previous, genre]
+                    );
+                  }}
+                  className={`rounded-full border px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium transition ${
+                    selected
+                      ? "bg-purple-600 border-purple-500 text-white"
+                      : "bg-[#09090f] border-gray-700 text-gray-300 hover:border-purple-500"
+                  }`}
+                >
+                  {selected ? "✓ " : "+ "}
+                  {genre}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
+            <p className="text-sm text-gray-400">
+              {favoriteGenres.length} genres selected
+            </p>
+
+            <button
+              type="button"
+              onClick={handleSaveGenres}
+              disabled={savingGenres}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 rounded-xl px-6 py-3 font-semibold text-sm transition"
+            >
+              {savingGenres ? (
+                <Loader2 size={17} className="animate-spin" />
+              ) : (
+                <Check size={17} />
+              )}
+              {savingGenres ? "Saving..." : "Save Preferences"}
+            </button>
+          </div>
+        </section>
+
+        {/* Favourite Wallpapers */}
+        <section className="mt-9 sm:mt-12 pb-8 sm:pb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
+            <div className="min-w-0">
+              <p className="text-purple-400 text-xs font-bold tracking-[0.2em]">
                 YOUR COLLECTION
               </p>
-              <h2 className="text-2xl font-bold mt-2">
-                ♥ My Favourite Wallpapers
+              <h2 className="text-xl sm:text-2xl font-bold mt-2">
+                <span className="text-pink-400">♥</span> My Favourite Wallpapers
               </h2>
+              <p className="text-gray-400 text-xs sm:text-sm mt-1">
+                All the wallpapers you have saved.
+              </p>
             </div>
 
-            <span className="text-gray-400 text-sm">
-              {favoriteWallpapers.length} Saved Wallpapers
-            </span>
+            <Link
+              href="/favorites"
+              className="text-sm text-purple-400 hover:text-purple-300 inline-flex items-center gap-1 shrink-0"
+            >
+              View All <ArrowUpRight size={15} />
+            </Link>
           </div>
 
           {loadingWallpapers ? (
-            <div className="bg-[#171722] border border-gray-800 rounded-xl p-10 text-center text-gray-400">
+            <div className="bg-[#171722] border border-gray-800 rounded-xl p-8 sm:p-10 text-center text-gray-400 text-sm">
+              <Loader2 className="animate-spin mx-auto mb-3" />
               Loading your favourite wallpapers...
             </div>
           ) : favoriteWallpapers.length === 0 ? (
-            <div className="bg-[#171722] border border-gray-800 rounded-xl p-10 text-center">
-              <p className="text-4xl mb-4">♡</p>
+            <div className="bg-[#171722] border border-gray-800 rounded-2xl p-7 sm:p-10 text-center">
+              <div className="w-16 h-16 rounded-2xl bg-purple-500/10 text-purple-300 flex items-center justify-center mx-auto mb-5">
+                <ImageIcon size={30} />
+              </div>
               <h3 className="text-lg font-bold mb-2">
                 No Favourite Wallpapers Yet
               </h3>
-              <p className="text-gray-400 text-sm mb-6">
+              <p className="text-gray-400 text-sm mb-6 max-w-md mx-auto">
                 Explore the wallpaper gallery and save your favourite anime
                 backgrounds here.
               </p>
 
               <Link
                 href="/wallpapers"
-                className="inline-block bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold transition"
+                className="inline-flex items-center justify-center gap-2 bg-purple-600 hover:bg-purple-500 px-6 py-3 rounded-xl font-semibold transition text-sm sm:text-base"
               >
+                <ImageIcon size={17} />
                 Explore Wallpapers
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {favoriteWallpapers.map((wallpaper) => (
                 <article
                   key={wallpaper.id}
-                  className="bg-[#171722] border border-gray-800 rounded-xl overflow-hidden group"
+                  className="min-w-0 bg-[#171722] border border-gray-800 rounded-2xl overflow-hidden group hover:border-purple-500/40 transition"
                 >
-                  <div className="relative h-64 bg-[#09090f]">
+                  <div className="relative h-64 sm:h-64 bg-[#09090f] overflow-hidden">
                     <img
                       src={wallpaper.wallpaper_image}
                       alt={wallpaper.wallpaper_title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
 
                     <button
+                      type="button"
                       onClick={() =>
                         handleRemoveWallpaper(wallpaper.wallpaper_id)
                       }
@@ -587,29 +812,32 @@ export default function ProfilePage() {
                       title="Remove from favourites"
                       className="absolute top-3 right-3 bg-black/70 hover:bg-red-600 text-white p-3 rounded-full transition disabled:opacity-50"
                     >
-                      {removingWallpaper === wallpaper.wallpaper_id
-                        ? "..."
-                        : "♥"}
+                      {removingWallpaper === wallpaper.wallpaper_id ? (
+                        <Loader2 size={17} className="animate-spin" />
+                      ) : (
+                        <Heart size={17} fill="currentColor" />
+                      )}
                     </button>
                   </div>
 
                   <div className="p-4">
-                    <h3 className="font-bold text-lg">
+                    <h3 className="font-bold text-base sm:text-lg break-words">
                       {wallpaper.wallpaper_title}
                     </h3>
 
-                    <p className="text-gray-400 text-sm mt-1">
+                    <p className="text-gray-400 text-xs sm:text-sm mt-1 break-words">
                       {wallpaper.anime_title}
                     </p>
 
                     <button
+                      type="button"
                       onClick={() =>
                         handleRemoveWallpaper(wallpaper.wallpaper_id)
                       }
                       disabled={
                         removingWallpaper === wallpaper.wallpaper_id
                       }
-                      className="w-full mt-4 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white rounded-lg py-2 text-sm font-semibold transition disabled:opacity-50"
+                      className="w-full mt-4 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white rounded-xl py-3 text-xs sm:text-sm font-semibold transition disabled:opacity-50"
                     >
                       {removingWallpaper === wallpaper.wallpaper_id
                         ? "Removing..."
@@ -621,6 +849,10 @@ export default function ProfilePage() {
             </div>
           )}
         </section>
+
+        <footer className="border-t border-gray-800 py-6 text-center text-xs text-gray-500">
+          <p>AnimeVerse · Your Ultimate Anime Destination</p>
+        </footer>
       </div>
     </main>
   );
